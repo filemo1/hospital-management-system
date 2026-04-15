@@ -3,6 +3,7 @@ import { getDoctors, createDoctor, updateDoctor, deleteDoctor } from '../api/doc
 import Layout from '../components/Layout';
 import Modal from '../components/Modal';
 import Button from '../components/Button';
+import { PhoneIcon, MailIcon } from '../components/Icons';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const initialForm = { name: '', specialization: '', email: '', phone: '', availableDays: [] };
@@ -55,8 +56,9 @@ const Doctors = () => {
 
   return (
     <Layout>
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
         <h1 className="text-2xl font-bold">Doctors</h1>
+        
         <Button onClick={() => { setModalOpen(true); setEditId(null); setForm(initialForm); }}>+ Add Doctor</Button>
       </div>
 
@@ -67,15 +69,15 @@ const Doctors = () => {
               <h3 className="font-semibold text-lg">{doc.name}</h3>
               <span className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">{doc.specialization}</span>
             </div>
-            <p className="text-sm text-gray-600 mb-1">📧 {doc.email}</p>
-            <p className="text-sm text-gray-600 mb-3">📞 {doc.phone}</p>
+            <p className="text-sm text-gray-600 mb-1 flex items-center gap-2"><MailIcon className="w-4 h-4" /> {doc.email}</p>
+            <p className="text-sm text-gray-600 mb-1 flex items-center gap-2"><PhoneIcon className="w-4 h-4" /> {doc.phone}</p>
             <p className="text-xs text-gray-500 mb-3">Available: {doc.availableDays.join(', ')}</p>
             <div className="flex gap-2">
               <Button size="sm" variant="secondary" className="flex-1" onClick={() => handleEdit(doc)}>Edit</Button>
               <Button size="sm" variant="danger" className="flex-1" onClick={() => setDeleteId(doc.id)}>Delete</Button>
             </div>
           </div>
-        ))}
+        ))}  
       </div>
       {doctors.length === 0 && <p className="text-center py-8 text-gray-500">No doctors found</p>}
 

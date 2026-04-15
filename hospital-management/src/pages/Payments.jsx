@@ -5,6 +5,7 @@ import { getAppointments } from '../api/appointments';
 import Layout from '../components/Layout';
 import Modal from '../components/Modal';
 import Button from '../components/Button';
+import { PatientIcon, PaymentIcon, CalendarIcon } from '../components/Icons';
 
 const METHODS = ['Credit Card', 'Cash', 'Insurance', 'Debit Card'];
 const STATUSES = ['Paid', 'Pending', 'Failed'];
@@ -69,21 +70,21 @@ const Payments = () => {
 
   return (
     <Layout>
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
         <h1 className="text-2xl font-bold">Payments</h1>
         <Button onClick={() => { setModalOpen(true); setEditId(null); setForm(initialForm); }}>+ Add Payment</Button>
       </div>
 
-      <div className="bg-white rounded-lg shadow overflow-hidden">
-        <table className="w-full">
+      <div className="bg-white rounded-lg shadow overflow-x-auto">
+        <table className="w-full min-w-[700px]">
           <thead className="bg-gray-50">
             <tr>
-              <th className="px-4 py-3 text-left text-sm font-semibold">Patient</th>
-              <th className="px-4 py-3 text-left text-sm font-semibold">Amount</th>
-              <th className="px-4 py-3 text-left text-sm font-semibold">Method</th>
-              <th className="px-4 py-3 text-left text-sm font-semibold">Status</th>
-              <th className="px-4 py-3 text-left text-sm font-semibold">Date</th>
-              <th className="px-4 py-3 text-right text-sm font-semibold">Actions</th>
+              <th className="px-4 py-3 text-left text-sm font-semibold whitespace-nowrap">Patient</th>
+              <th className="px-4 py-3 text-left text-sm font-semibold whitespace-nowrap">Amount</th>
+              <th className="px-4 py-3 text-left text-sm font-semibold whitespace-nowrap">Method</th>
+              <th className="px-4 py-3 text-left text-sm font-semibold whitespace-nowrap">Status</th>
+              <th className="px-4 py-3 text-left text-sm font-semibold whitespace-nowrap">Date</th>
+              <th className="px-4 py-3 text-center text-sm font-semibold whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y">
@@ -94,14 +95,37 @@ const Payments = () => {
                 <td className="px-4 py-3">{pay.method}</td>
                 <td className="px-4 py-3"><span className={`px-2 py-1 rounded text-xs ${statusColor(pay.status)}`}>{pay.status}</span></td>
                 <td className="px-4 py-3">{pay.date}</td>
-                <td className="px-4 py-3 text-right">
-                  <Button size="sm" variant="secondary" className="mr-2" onClick={() => handleEdit(pay)}>Edit</Button>
-                  <Button size="sm" variant="danger" onClick={() => setDeleteId(pay.id)}>Delete</Button>
+                <td className="px-4 py-3 text-center">
+                  <div className="flex justify-center gap-2">
+                    <Button size="sm" variant="secondary" onClick={() => handleEdit(pay)}>Edit</Button>
+                    <Button size="sm" variant="danger" onClick={() => setDeleteId(pay.id)}>Delete</Button>
+                  </div>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+        <div className="md:hidden divide-y">
+          {payments.map((pay) => (
+            <div key={pay.id} className="p-4 hover:bg-gray-50">
+              <div className="flex justify-between items-start mb-2">
+                <div>
+                  <p className="font-medium flex items-center gap-2"><PatientIcon className="w-4 h-4" /> {getName(pay.patientId, patients)}</p>
+                  <p className="text-sm text-gray-500 flex items-center gap-2"><PaymentIcon className="w-4 h-4" /> {pay.method}</p>
+                </div>
+                <div className="text-right">
+                  <p className="font-bold text-lg">${pay.amount}</p>
+                  <span className={`px-2 py-1 rounded text-xs ${statusColor(pay.status)}`}>{pay.status}</span>
+                </div>
+              </div>
+              <p className="text-sm text-gray-500 mb-3 flex items-center gap-2"><CalendarIcon className="w-4 h-4" /> {pay.date}</p>
+              <div className="flex gap-2">
+                <Button size="sm" variant="secondary" onClick={() => handleEdit(pay)}>Edit</Button>
+                <Button size="sm" variant="danger" onClick={() => setDeleteId(pay.id)}>Delete</Button>
+              </div>
+            </div>
+          ))}
+        </div>
         {payments.length === 0 && <p className="text-center py-8 text-gray-500">No payments found</p>}
       </div>
 

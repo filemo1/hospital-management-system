@@ -5,6 +5,7 @@ import { getDoctors } from '../api/doctors';
 import Layout from '../components/Layout';
 import Modal from '../components/Modal';
 import Button from '../components/Button';
+import { PatientIcon, DoctorIcon, CalendarIcon, NoteIcon } from '../components/Icons';
 
 const STATUSES = ['Scheduled', 'Completed', 'Cancelled'];
 const initialForm = { patientId: '', doctorId: '', date: '', time: '', status: 'Scheduled', notes: '' };
@@ -71,22 +72,22 @@ const Appointments = () => {
 
   return (
     <Layout>
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
         <h1 className="text-2xl font-bold">Appointments</h1>
         <Button onClick={() => { setModalOpen(true); setEditId(null); setForm(initialForm); }}>+ Add Appointment</Button>
       </div>
 
-      <div className="bg-white rounded-lg shadow overflow-hidden">
-        <table className="w-full">
+      <div className="bg-white rounded-lg shadow overflow-x-auto">
+        <table className="w-full min-w-[800px]">
           <thead className="bg-gray-50">
             <tr>
-              <th className="px-4 py-3 text-left text-sm font-semibold">Patient</th>
-              <th className="px-4 py-3 text-left text-sm font-semibold">Doctor</th>
-              <th className="px-4 py-3 text-left text-sm font-semibold">Date</th>
-              <th className="px-4 py-3 text-left text-sm font-semibold">Time</th>
-              <th className="px-4 py-3 text-left text-sm font-semibold">Status</th>
-              <th className="px-4 py-3 text-left text-sm font-semibold">Notes</th>
-              <th className="px-4 py-3 text-right text-sm font-semibold">Actions</th>
+              <th className="px-4 py-3 text-left text-sm font-semibold whitespace-nowrap">Patient</th>
+              <th className="px-4 py-3 text-left text-sm font-semibold whitespace-nowrap">Doctor</th>
+              <th className="px-4 py-3 text-left text-sm font-semibold whitespace-nowrap">Date</th>
+              <th className="px-4 py-3 text-left text-sm font-semibold whitespace-nowrap">Time</th>
+              <th className="px-4 py-3 text-left text-sm font-semibold whitespace-nowrap">Status</th>
+              <th className="px-4 py-3 text-left text-sm font-semibold whitespace-nowrap">Notes</th>
+              <th className="px-4 py-3 text-center text-sm font-semibold whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y">
@@ -98,14 +99,37 @@ const Appointments = () => {
                 <td className="px-4 py-3">{appt.time}</td>
                 <td className="px-4 py-3"><span className={`px-2 py-1 rounded text-xs ${statusColor(appt.status)}`}>{appt.status}</span></td>
                 <td className="px-4 py-3 text-sm text-gray-600">{appt.notes}</td>
-                <td className="px-4 py-3 text-right">
-                  <Button size="sm" variant="secondary" className="mr-2" onClick={() => handleEdit(appt)}>Edit</Button>
-                  <Button size="sm" variant="danger" onClick={() => setDeleteId(appt.id)}>Delete</Button>
+                <td className="px-4 py-3 text-center">
+                  <div className="flex justify-center gap-2">
+                    <Button size="sm" variant="secondary" onClick={() => handleEdit(appt)}>Edit</Button>
+                    <Button size="sm" variant="danger" onClick={() => setDeleteId(appt.id)}>Delete</Button>
+                  </div>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+        <div className="md:hidden divide-y">
+          {appointments.map((appt) => (
+            <div key={appt.id} className="p-4 hover:bg-gray-50">
+              <div className="flex justify-between items-start mb-2">
+                <div>
+                  <p className="font-medium flex items-center gap-2"><PatientIcon className="w-4 h-4" /> {getName(appt.patientId, patients)}</p>
+                  <p className="text-sm text-gray-500 flex items-center gap-2"><DoctorIcon className="w-4 h-4" /> {getName(appt.doctorId, doctors)}</p>
+                </div>
+                <span className={`px-2 py-1 rounded text-xs ${statusColor(appt.status)}`}>{appt.status}</span>
+              </div>
+              <div className="text-sm text-gray-500 mb-2 flex items-center gap-4">
+                <span className="flex items-center gap-1"><CalendarIcon className="w-4 h-4" /> {appt.date} at {appt.time}</span>
+                {appt.notes && <span className="flex items-center gap-1"><NoteIcon className="w-4 h-4" /> {appt.notes}</span>}
+              </div>
+              <div className="flex gap-2">
+                <Button size="sm" variant="secondary" onClick={() => handleEdit(appt)}>Edit</Button>
+                <Button size="sm" variant="danger" onClick={() => setDeleteId(appt.id)}>Delete</Button>
+              </div>
+            </div>
+          ))}
+        </div>
         {appointments.length === 0 && <p className="text-center py-8 text-gray-500">No appointments found</p>}
       </div>
 

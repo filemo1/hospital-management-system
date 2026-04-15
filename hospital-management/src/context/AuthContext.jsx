@@ -19,22 +19,61 @@ export const AuthProvider = ({ children }) => {
     if (storedUser) {
       setUser(JSON.parse(storedUser));
     }
+
+    const checkSocialLogin = async () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('auth') === 'success') {
+        try {
+          const res = await fetch('http://localhost:3001/api/users/me', { credentials: 'include' });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.user) {
+              const userData = {
+                id: data.user._id,
+                name: data.user.name,
+                email: data.user.email,
+                role: 'Administrator'
+              };
+              setUser(userData);
+              localStorage.setItem('hospital_user', JSON.stringify(userData));
+            }
+          }
+        } catch (error) {
+          console.error('Social login check failed');
+        }
+      }
+    };
+
+    checkSocialLogin();
     setLoading(false);
   }, []);
 
   const login = async (email, password) => {
-    if (email === 'admin@medicare.com' && password === 'admin123') {
+    try {
+      const res = await fetch('http://localhost:3001/api/users/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        return { success: false, error: data.error || 'Login failed' };
+      }
+
       const userData = {
-        id: 1,
-        name: 'Admin User',
-        email: email,
+        id: data.user._id,
+        name: data.user.name,
+        email: data.user.email,
         role: 'Administrator'
       };
       setUser(userData);
       localStorage.setItem('hospital_user', JSON.stringify(userData));
       return { success: true };
+    } catch (error) {
+      return { success: false, error: 'Unable to connect to server' };
     }
-    return { success: false, error: 'Invalid email or password' };
   };
 
   const logout = () => {

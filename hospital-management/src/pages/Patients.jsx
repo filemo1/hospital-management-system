@@ -3,6 +3,8 @@ import { getPatients, createPatient, updatePatient, deletePatient } from '../api
 import Layout from '../components/Layout';
 import Modal from '../components/Modal';
 import Button from '../components/Button';
+import { PhoneIcon, CakeIcon, PatientIcon } from '../components/Icons';
+import { useLoaderData, useLocation } from 'react-router-dom';
 
 const initialForm = { name: '', email: '', phone: '', dateOfBirth: '', gender: '', address: '' };
 
@@ -12,14 +14,18 @@ const Patients = () => {
   const [editId, setEditId] = useState(null);
   const [form, setForm] = useState(initialForm);
   const [deleteId, setDeleteId] = useState(null);
+  const navigate=useLocation()
+
 
   const loadPatients = () => getPatients().then(setPatients).catch(console.error);
 
   useEffect(() => { loadPatients(); }, []);
 
   const handleSubmit = async (e) => {
+
     e.preventDefault();
     try {
+    
       if (editId) {
         await updatePatient(editId, form);
       } else {
@@ -28,6 +34,9 @@ const Patients = () => {
       setModalOpen(false);
       setEditId(null);
       setForm(initialForm);
+
+      navigate(0)
+
       loadPatients();
     } catch (err) { console.error(err); }
   };
@@ -48,21 +57,21 @@ const Patients = () => {
 
   return (
     <Layout>
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
         <h1 className="text-2xl font-bold">Patients</h1>
         <Button onClick={() => { setModalOpen(true); setEditId(null); setForm(initialForm); }}>+ Add Patient</Button>
       </div>
 
-      <div className="bg-white rounded-lg shadow overflow-hidden">
-        <table className="w-full">
+      <div className="bg-white rounded-lg shadow overflow-x-auto">
+        <table className="w-full min-w-[700px]">
           <thead className="bg-gray-50">
             <tr>
-              <th className="px-4 py-3 text-left text-sm font-semibold">Name</th>
-              <th className="px-4 py-3 text-left text-sm font-semibold">Email</th>
-              <th className="px-4 py-3 text-left text-sm font-semibold">Phone</th>
-              <th className="px-4 py-3 text-left text-sm font-semibold">DOB</th>
-              <th className="px-4 py-3 text-left text-sm font-semibold">Gender</th>
-              <th className="px-4 py-3 text-right text-sm font-semibold">Actions</th>
+              <th className="px-4 py-3 text-left text-sm font-semibold whitespace-nowrap">Name</th>
+              <th className="px-4 py-3 text-left text-sm font-semibold whitespace-nowrap">Email</th>
+              <th className="px-4 py-3 text-left text-sm font-semibold whitespace-nowrap">Phone</th>
+              <th className="px-4 py-3 text-left text-sm font-semibold whitespace-nowrap">DOB</th>
+              <th className="px-4 py-3 text-left text-sm font-semibold whitespace-nowrap">Gender</th>
+              <th className="px-4 py-3 text-center text-sm font-semibold whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y">
@@ -73,14 +82,37 @@ const Patients = () => {
                 <td className="px-4 py-3">{p.phone}</td>
                 <td className="px-4 py-3">{p.dateOfBirth}</td>
                 <td className="px-4 py-3">{p.gender}</td>
-                <td className="px-4 py-3 text-right">
-                  <Button size="sm" variant="secondary" className="mr-2" onClick={() => handleEdit(p)}>Edit</Button>
-                  <Button size="sm" variant="danger" onClick={() => setDeleteId(p.id)}>Delete</Button>
+                <td className="px-4 py-3 text-center">
+                  <div className="flex justify-center gap-2">
+                    <Button size="sm" variant="secondary" onClick={() => handleEdit(p)}>Edit</Button>
+                    <Button size="sm" variant="danger" onClick={() => setDeleteId(p.id)}>Delete</Button>
+                  </div>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+        <div className="md:hidden divide-y">
+          {patients.map((p) => (
+            <div key={p.id} className="p-4 hover:bg-gray-50">
+              <div className="flex justify-between items-start mb-2">
+                <div>
+                  <p className="font-medium">{p.name}</p>
+                  <p className="text-sm text-gray-500">{p.email}</p>
+                </div>
+                <span className="inline-block px-2 py-1 text-xs rounded bg-blue-100 text-blue-800">{p.gender}</span>
+              </div>
+              <div className="text-sm text-gray-500 mb-3 flex items-center gap-4">
+                <span className="flex items-center gap-1"><PhoneIcon className="w-4 h-4" /> {p.phone}</span>
+                <span className="flex items-center gap-1"><CakeIcon className="w-4 h-4" /> {p.dateOfBirth}</span>
+              </div>
+              <div className="flex gap-2">
+                <Button size="sm" variant="secondary" onClick={() => handleEdit(p)}>Edit</Button>
+                <Button size="sm" variant="danger" onClick={() => setDeleteId(p.id)}>Delete</Button>
+              </div>
+            </div>
+          ))}
+        </div>
         {patients.length === 0 && <p className="text-center py-8 text-gray-500">No patients found</p>}
       </div>
 
